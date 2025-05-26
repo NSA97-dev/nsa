@@ -17,6 +17,7 @@ pipeline {
                 dir("backend") { // Переходим в папку backend
                     sh 'echo "JAVA_HOME: $JAVA_HOME"'
                     sh 'cat /home/jenkins/agent/tools/hudson.model.JDK'
+                    sh 'ls -la /home/jenkins/agent/tools/'
                     sh 'mvn package' // Собираем мавеном бэкенд
                 }
             }
