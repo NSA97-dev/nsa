@@ -7,7 +7,7 @@ pipeline {
 
     tools {
         maven 'maven-3.8.1' // Для сборки бэкенда нужен Maven
-        jdk "" // И Java Developer Kit нужной версии
+        jdk "jdk17" // И Java Developer Kit нужной версии
         nodejs 'node-16' // А NodeJS нужен для фронта
     }
 
@@ -15,7 +15,7 @@ pipeline {
         stage('Build & Test backend') {
             steps {
                 dir("backend") { // Переходим в папку backend
-                    sh 'java -version'
+                    sh 'echo "JAVA_HOME: $JAVA_HOME"'
                     sh 'mvn package' // Собираем мавеном бэкенд
                 }
             }
