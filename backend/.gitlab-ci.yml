@@ -21,19 +21,18 @@ build-backend-code-job:
         - backend/**/*
       when: on_success
 
-telegram-notification-backend:
+telegram-notification-frontend:
   stage: notify
   script:
-    - JAR_FILE=$(ls backend/target/*.jar | head -n 1)
     - |
-      MESSAGE="🚀 Сборка backend успешно завершена!%0A%0A\
-      👤 Инициатор: *${GITLAB_USER_NAME}*%0A\
-      📌 Проект: *${CI_PROJECT_NAME}*%0A\
-      🌿 Ветка: *${CI_COMMIT_REF_NAME}*%0A\
+      MESSAGE="🚀 Сборка frontend успешно завершена\\!%0A%0A\
+      👤 Инициатор: *${GITLAB_USER_NAME//_/\\_}*%0A\
+      📌 Проект: *${CI_PROJECT_NAME//_/\\_}*%0A\
+      🌿 Ветка: *${CI_COMMIT_REF_NAME//_/\\_}*%0A\
       ⚙️ Сборка: *#${CI_PIPELINE_IID}*%0A\
-      📦 Backend JAR: [sausage-store.jar](${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/file/${JAR_FILE})%0A\
-      🔍 Логи: [Открыть](${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID})%0A\
-      🧵 Пайплайн: [Открыть](${CI_PROJECT_URL}/pipelines/${CI_PIPELINE_ID})"
+      📦 Артефакты: [Открыть](${CI_PROJECT_URL//_/\\_}/-/jobs/${CI_JOB_ID}/artifacts/browse/frontend/dist/)%0A\
+      🔍 Логи: [Открыть](${CI_PROJECT_URL//_/\\_}/-/jobs/${CI_JOB_ID})%0A\
+      🧵 Пайплайн: [Открыть](${CI_PROJECT_URL//_/\\_}/pipelines/${CI_PIPELINE_ID})"
       
       curl -s -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
