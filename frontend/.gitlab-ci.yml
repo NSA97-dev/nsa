@@ -26,20 +26,22 @@ telegram-notification-frontend:
   stage: notify
   script:
     - |
-      MESSAGE="🚀 Сборка frontend успешно завершена\\!%0A%0A\
-      👤 Инициатор: *${GITLAB_USER_NAME//_/\\_}*%0A\
-      📌 Проект: *${CI_PROJECT_NAME//_/\\_}*%0A\
-      🌿 Ветка: *${CI_COMMIT_REF_NAME//_/\\_}*%0A\
-      ⚙️ Сборка: *#${CI_PIPELINE_IID}*%0A\
-      📦 Артефакты: [Открыть](${CI_PROJECT_URL//_/\\_}/-/jobs/${CI_JOB_ID}/artifacts/browse/frontend/dist/)%0A\
-      🔍 Логи: [Открыть](${CI_PROJECT_URL//_/\\_}/-/jobs/${CI_JOB_ID})%0A\
-      🧵 Пайплайн: [Открыть](${CI_PROJECT_URL//_/\\_}/pipelines/${CI_PIPELINE_ID})"
-      
+      MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
+      👤 Инициатор: ${GITLAB_USER_NAME}%0A\
+      📌 Проект: ${CI_PROJECT_NAME}%0A\
+      🌿 Ветка: ${CI_COMMIT_REF_NAME}%0A\
+      ⚙️ Сборка: #${CI_PIPELINE_IID}%0A\
+      📦 Артефакты: ${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/browse/frontend/dist/%0A\
+      🔍 Логи: ${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}%0A\
+      🧵 Пайплайн: ${CI_PROJECT_URL}/pipelines/${CI_PIPELINE_ID}"
+
+      echo "Отправляем сообщение в Telegram:"
+      echo "${MESSAGE}"
+
       curl -s -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
       -d chat_id="${TELEGRAM_CHAT_ID}" \
-      -d text="${MESSAGE}" \
-      -d parse_mode="MarkdownV2"
+      -d text="${MESSAGE}"
   rules:
     - if: '$CI_COMMIT_MESSAGE =~ /send notification/i'
       changes:
