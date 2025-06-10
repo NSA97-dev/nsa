@@ -1,15 +1,7 @@
 stages:
- - build
- - release
+  - build
+  - notify
 
-build_a:
- stage: build
-
-build_b:
- stage: build
-
-release_a:  
- stage: release
-
-release_b:  
- stage: release
+include:
+  - local: 'backend/.gitlab-ci.yml'
+  - local: 'frontend/.gitlab-ci.yml'
