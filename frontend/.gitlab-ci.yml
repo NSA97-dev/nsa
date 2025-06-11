@@ -13,11 +13,11 @@ build-frontend-code-job:
     - cd frontend
     - npm install
     - npm run build
-    - echo "FRONTEND_URL=$CI_JOB_URL" > frontend_url.txt
+    - echo "BUILD_JOB_ID=$CI_JOB_ID" > ../frontend_url.env
   artifacts:
     paths:
       - frontend/dist/
-      - frontend_url.txt
+      - frontend_url.env
     access: all
     expire_in: 1 week
   rules:
@@ -31,10 +31,8 @@ telegram-notification-frontend:
     - job: build-frontend-code-job
       artifacts: true
   script:
-    - |
-      - BUILD_JOB_ID=$(cat frontend_url.txt | sed 's/FRONTEND_URL=//')
-      - echo "ID джобы: $BUILD_JOB_ID"
-
+     - source frontend_url.env
+     - |
       MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
       📌 Проект: ${CI_PROJECT_NAME}%0A\
