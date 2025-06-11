@@ -32,7 +32,7 @@ sonarqube-frontend-sast:
   image: sonarsource/sonar-scanner-cli:latest
   needs: ["build-frontend-code-job"]
   variables:
-    SONAR_SOURCES: "src"
+    SONAR_SOURCES: "frontend/src"
   script:
     - sonar-scanner
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
