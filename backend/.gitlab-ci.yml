@@ -34,7 +34,6 @@ build-backend-code-job:
 
 semgrep-sast:
   stage: test
-  semgrep-sast:
   variables:
     COMPILE: "false"
     SAST_JAVA_VERSION: 11
