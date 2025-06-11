@@ -13,10 +13,11 @@ build-frontend-code-job:
     - cd frontend
     - npm install
     - npm run build
-    - echo "FRONTEND_URL=$CI_JOB_URL" >> frontend_url.txt
+    - echo "FRONTEND_URL=$CI_JOB_URL" > frontend_url.txt
   artifacts:
     paths:
       - frontend/dist/
+      - frontend_url.txt
     access: all
     expire_in: 1 week
   rules:
