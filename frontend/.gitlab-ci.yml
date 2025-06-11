@@ -27,7 +27,7 @@ build-frontend-code-job:
       when: on_success
 sonarqube-frontend-sast:
   stage: test
-  image: node:16-alpine
+  image: sonarsource/sonar-scanner-cli:latest
   needs: ["build-frontend-code-job"]
   variables:
     SONAR_SOURCES: "src"
