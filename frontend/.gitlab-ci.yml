@@ -33,7 +33,7 @@ telegram-notification-frontend:
   script:
      - source frontend_url.env
      - |
-      MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
+      MESSAGE="🚀 Сборка Frontend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
       📌 Проект: ${CI_PROJECT_NAME}%0A\
       🌿 Ветка: ${CI_COMMIT_REF_NAME}%0A\

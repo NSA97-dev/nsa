@@ -31,7 +31,7 @@ telegram-notification-backend:
   script:
     - source backend_url.env
     - |
-      MESSAGE="🚀 Сборка backend успешно завершена!%0A%0A\
+      MESSAGE="🚀 Сборка Backend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
       📌 Проект: ${CI_PROJECT_NAME}%0A\
       🌿 Ветка: ${CI_COMMIT_REF_NAME}%0A\
