@@ -30,7 +30,9 @@ build-frontend-code-job:
 sonarqube-frontend-sast:
   stage: test
   image: sonarsource/sonar-scanner-cli:latest
-  needs: ["build-frontend-code-job"]
+  needs:
+    - job: build-frontend-code-job
+      optional: true
   variables:
     SONAR_SOURCES: "frontend/src"
   script:
