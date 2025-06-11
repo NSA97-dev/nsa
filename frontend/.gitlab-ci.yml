@@ -32,8 +32,6 @@ sonarqube-frontend-sast:
   needs: ["build-frontend-code-job"]
   variables:
     SONAR_SOURCES: "src"
-  before_script:
-    - npm install -g sonarqube-scanner
   script:
     - sonar-scanner
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
