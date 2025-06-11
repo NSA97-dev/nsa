@@ -5,7 +5,7 @@ stages:
 variables:
   TELEGRAM_BOT_TOKEN: "5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs"
   TELEGRAM_CHAT_ID: "-1002465037510"
-  CI_PROJECT_URL: "https://gitlab.praktikum-services.ru/std-042-07/sausage-store.git"
+  CI_PROJECT_URL: "https://gitlab.praktikum-services.ru/std-042-07/sausage-store"
 
 build-frontend-code-job:
   stage: build
@@ -13,9 +13,11 @@ build-frontend-code-job:
     - cd frontend
     - npm install
     - npm run build
+    - echo"FRONTEND_URL=$CI_JOB_URL" >> frontend_url.env
   artifacts:
     paths:
       - frontend/dist/
+    access: all
     expire_in: 1 week
   rules:
     - changes:
@@ -29,7 +31,7 @@ telegram-notification-frontend:
       artifacts: true
   script:
     - |
-      BUILD_JOB_ID=${CI_JOB_ID}
+      BUILD_JOB_ID=$(cat frontend_url.env)
 
       MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
@@ -39,6 +41,7 @@ telegram-notification-frontend:
       📦 Артефакты: ${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}/artifacts/browse/frontend/dist/%0A\
       🔍 Логи: ${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}%0A\
       🧵 Пайплайн: ${CI_PROJECT_URL}/pipelines/${CI_PIPELINE_ID}"
+      
       curl -s -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
       -d chat_id="${TELEGRAM_CHAT_ID}" \
