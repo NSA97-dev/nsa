@@ -27,10 +27,9 @@ build-backend-code-job:
       - backend_url.env
     expire_in: 1 week
   rules:
-    #- changes:
-    #   - backend/**/*
-    #  when: on_success
-    - when: always
+    - changes:
+       - backend/**/*
+      when: on_success
 
 semgrep-sast:
   stage: test

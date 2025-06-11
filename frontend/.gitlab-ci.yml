@@ -25,6 +25,24 @@ build-frontend-code-job:
     - changes:
         - frontend/**/*
       when: on_success
+sonarqube-frontend-sast:
+  stage: test
+  image: node:16-alpine
+  needs: ["build-frontend-code-job"]
+  variables:
+    SONAR_SOURCES: "src"
+  before_script:
+    - npm install -g sonarqube-scanner
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
+      -Dsonar.host.url=${SONARQUBE_URL}
+      -Dsonar.login=${SONAR_LOGIN_FRONT}
+      -Dsonar.projectName="${SONAR_PROJECT_NAME}"
+      -Dsonar.sources=${SONAR_SOURCES}
+  rules:
+    - when: on_success
+  allow_failure: false
 
 telegram-notification-frontend:
   stage: notify
