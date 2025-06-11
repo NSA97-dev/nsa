@@ -32,7 +32,8 @@ telegram-notification-frontend:
       artifacts: true
   script:
     - |
-      BUILD_JOB_ID=$(cat frontend_url.txt)
+      - BUILD_JOB_ID=$(cat frontend_url.txt | sed 's/FRONTEND_URL=//')
+      - echo "ID джобы: $BUILD_JOB_ID"
 
       MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
