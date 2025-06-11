@@ -31,12 +31,12 @@ telegram-notification-backend:
   script:
     - source backend_url.env
     - |
-      MESSAGE="🚀 Сборка frontend успешно завершена!%0A%0A\
+      MESSAGE="🚀 Сборка backend успешно завершена!%0A%0A\
       👤 Инициатор: ${GITLAB_USER_NAME}%0A\
       📌 Проект: ${CI_PROJECT_NAME}%0A\
       🌿 Ветка: ${CI_COMMIT_REF_NAME}%0A\
       ⚙️ Сборка: #${CI_PIPELINE_IID}%0A\
-      📦 Артефакты: ${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}/artifacts/browse/frontend/dist/%0A\
+      📦 Артефакты: ${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}/artifacts/browse/backend/dist/%0A\
       🔍 Логи: ${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}%0A\
       🧵 Пайплайн: ${CI_PROJECT_URL}/pipelines/${CI_PIPELINE_ID}"
 
