@@ -41,6 +41,20 @@ semgrep-sast:
   rules:
   - when: always
 
+sonarqube-backend-sast:
+  stage: test
+  image: maven:3.8-openjdk-16
+  needs: ["build-backend-code-job"]
+  script:
+    - mvn verify sonar:sonar
+      -Dsonar.qualitygate.wait=true
+      -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
+      -Dsonar.host.url=${SONARQUBE_URL}
+      -Dsonar.login=${SONAR_LOGIN_BACK}
+      -Dsonar.projectName="${SONAR_PROJECT_NAME}"
+  rules:
+    - when: on_success
+  allow_failure: false
 
 telegram-notification-backend:
   stage: notify
