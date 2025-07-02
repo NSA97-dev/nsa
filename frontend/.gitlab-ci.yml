@@ -1,12 +1,8 @@
-stages:
-  - build
-  - notify
-  - test
 
 variables:
-  TELEGRAM_BOT_TOKEN: "5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs"
-  TELEGRAM_CHAT_ID: "-1002465037510"
-  CI_PROJECT_URL: "https://gitlab.praktikum-services.ru/std-042-07/sausage-store"
+  TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
+  TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID}"
+  CI_PROJECT_URL: "${CI_PROJECT_URL}"
 
 build-frontend-code-job:
   stage: build
@@ -25,6 +21,25 @@ build-frontend-code-job:
     - changes:
         - frontend/**/*
       when: on_success
+
+sonarqube-frontend-sast:
+  stage: test
+  image: sonarsource/sonar-scanner-cli:latest
+  needs:
+    - job: build-frontend-code-job
+      optional: true
+  variables:
+    SONAR_SOURCES: "frontend/src"
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
+      -Dsonar.host.url=${SONARQUBE_URL}
+      -Dsonar.login=${SONAR_LOGIN_FRONT}
+      -Dsonar.projectName="${SONAR_PROJECT_NAME}"
+      -Dsonar.sources=${SONAR_SOURCES}
+  rules:
+    - when: on_success
+  allow_failure: false
 
 telegram-notification-frontend:
   stage: notify
