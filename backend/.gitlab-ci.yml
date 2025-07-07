@@ -15,7 +15,8 @@ build-backend-code-job:
   stage: build
   script:
   - cd backend
-  - mvn deploy -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+  - echo "NEXUS_USERNAME=$NEXUS_USERNAME"
+  - mvn deploy -s .m2/settings.xml -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
   - echo "BUILD_JOB_ID=$CI_JOB_ID" > ../backend_url.env
   - echo ${VERSION}
   artifacts:
