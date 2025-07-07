@@ -16,7 +16,7 @@ build:
       - cd backend
       - >
          mvn package
-         -Drevision=1.0.${VERSION}
+         -Drevision.application=1.0.${VERSION}
          -Dmaven.repo.local=${MAVEN_REPO_PATH}
    rules:
       - changes:
