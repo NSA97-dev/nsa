@@ -15,7 +15,7 @@ build:
      - cd frontend
      - npm install
      - npm run build
-   only: #test
+   only:
      changes:
      - frontend/**/*
 

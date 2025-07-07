@@ -18,7 +18,7 @@ build:
          mvn package
          -Dversion.application=${VERSION}
          -Dmaven.repo.local=${MAVEN_REPO_PATH}
-   rules:
+   rules: #test
       - changes:
            - backend/**/*
 
