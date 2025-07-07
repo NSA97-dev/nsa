@@ -21,7 +21,7 @@ stages:
 build:
    stage: build
    script:
-      - cd backend
+      - cd backend #test
       - >
          mvn package
          -Dversion.application=${VERSION}
