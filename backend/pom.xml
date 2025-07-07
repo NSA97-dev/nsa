@@ -118,10 +118,13 @@
     </build>
 <distributionManagement>
   <repository>
-       <id>sausage-store</id>
-       <name>sausage-store</name>
-       <url>${env.NEXUS_REPO_URL}/repository/${env.NEXUS_REPO_BACKEND_NAME}</url>
-   </repository>
+    <id>sausage-store</id>
+    <url>${env.NEXUS_REPO_URL}/repository/${env.NEXUS_REPO_BACKEND_RELEASE_NAME}</url>
+  </repository>
+  <snapshotRepository>
+    <id>sausage-store</id>
+    <url>${env.NEXUS_REPO_URL}/repository/${env.NEXUS_REPO_BACKEND_SNAPSHOTS_NAME}</url>
+  </snapshotRepository>
 </distributionManagement>
 
 </project>
