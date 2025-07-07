@@ -1,25 +1,38 @@
+cache:
+  paths:
+    - frontend/dist/frontend
+
 variables:
   TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
   TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID}"
   CI_PROJECT_URL: "${CI_PROJECT_URL}"
+  VERSION: 1.0.${CI_PIPELINE_ID}
 
-build-frontend-code-job:
-  stage: build
-  script:
-    - cd frontend
-    - npm install
-    - npm run build
-    - echo "BUILD_JOB_ID=$CI_JOB_ID" > ../frontend_url.env
-  artifacts:
-    paths:
-      - frontend/dist/
-      - frontend_url.env
-    access: all
-    expire_in: 1 week
-  rules:
-    - changes:
-        - frontend/**/*
-      when: on_success
+stages:
+   - build
+   - release
+
+build:
+   stage: build
+   script:
+     - cd frontend
+     - npm install
+     - npm run build
+   only:
+     changes:
+     - frontend/**/*
+
+release:
+   stage: release
+   script:
+     - tar czvf sausage-store-${VERSION}.tar.gz frontend
+     - >
+        curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}"
+         --upload-file sausage-store-${VERSION}.tar.gz
+         ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+   only:
+     changes:
+     - frontend/**/* 
 
 sonarqube-frontend-sast:
   stage: test
