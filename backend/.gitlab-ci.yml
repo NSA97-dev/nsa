@@ -14,10 +14,9 @@ cache:
 build-backend-code-job:
   stage: build
   script:
-    - cd backend
-    - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
-    - Dversion.application=${VERSION}
-    - echo "BUILD_JOB_ID=$CI_JOB_ID" > ../backend_url.env
+  - cd backend
+  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+  - echo "BUILD_JOB_ID=$CI_JOB_ID" > ../backend_url.env
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
