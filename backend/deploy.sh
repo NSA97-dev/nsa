@@ -1,13 +1,27 @@
-#! /bin/bash
-#Если свалится одна из команд, рухнет и весь скрипт
+#!/bin/bash
 set -xe
-#Перезаливаем дескриптор сервиса на ВМ для деплоя
-sudo cp -rf sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
-sudo rm -f /home/jarservice/sausage-store.jar||true
-#Переносим артефакт в нужную папку
-curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store.jar ${NEXUS_REPO_URL}/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
-sudo cp ./sausage-store.jar /home/jarservice/sausage-store.jar||true #"<...>||true" говорит, если команда обвалится — продолжай
-#Обновляем конфиг systemd с помощью рестарта
+
+# Обновляем unit-файл
+sudo cp sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
+
+# Путь к каталогу и JAR-файлу
+DEPLOY_DIR="/opt/sausage-store/bin"
+JAR_NAME="sausage-store-${VERSION}.jar"
+TARGET_JAR="${DEPLOY_DIR}/sausage-store.jar"
+
+# Скачиваем JAR-артефакт
+curl -fSL -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
+  -o "${JAR_NAME}" \
+  "${NEXUS_REPO_URL%/}/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/${JAR_NAME}"
+
+# Создаём директорию деплоя, если её нет
+sudo mkdir -p "${DEPLOY_DIR}"
+
+# Копируем новый JAR и создаём/обновляем симлинк
+sudo cp "${JAR_NAME}" "${DEPLOY_DIR}/${JAR_NAME}"
+sudo ln -sf "${DEPLOY_DIR}/${JAR_NAME}" "${TARGET_JAR}"
+
+# Обновляем конфигурацию systemd и перезапускаем сервис
 sudo systemctl daemon-reload
-#Перезапускаем сервис сосисочной
 sudo systemctl restart sausage-store-backend
+sudo systemctl status sausage-store-backend --no-pager --lines=10
