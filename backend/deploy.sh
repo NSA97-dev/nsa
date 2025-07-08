@@ -12,7 +12,7 @@ sudo cp sausage-store-backend.service /etc/systemd/system/sausage-store-backend.
 # Скачиваем JAR из Nexus
 curl -fSL -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
   -o "${JAR_NAME}" \
-  "${NEXUS_REPO_URL%/}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/${JAR_NAME}"
+  "${NEXUS_REPO_URL%/}/repository/${NEXUS_REPO_BACKEND_NAME}com/yandex/practicum/devops/sausage-store/${VERSION}/${JAR_NAME}"
 
 # Обновляем JAR-файл приложения
 sudo mkdir -p "${DEPLOY_DIR}"
