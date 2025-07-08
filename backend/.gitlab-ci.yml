@@ -33,8 +33,6 @@ release:
    rules: #test
       - changes:
            - backend/**/*
-stages:
-  - deploy
 
 deploy:
   stage: deploy
