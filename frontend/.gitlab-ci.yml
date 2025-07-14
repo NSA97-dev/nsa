@@ -64,7 +64,7 @@ deploy:
           NEXUS_REPO_USER='${NEXUS_REPO_USER}' \
           NEXUS_REPO_PASS='${NEXUS_REPO_PASS}' \
           /home/${DEV_USER}/deploy-frontend.sh"
-
+#test
   rules:
     - changes:
         - frontend/**/*
