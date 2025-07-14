@@ -59,10 +59,12 @@ deploy:
     - |
       ssh ${DEV_USER}@${DEV_HOST} \
         "sudo VERSION='${VERSION}' \
-              NEXUS_REPO_URL='${NEXUS_REPO_URL}' \
-              NEXUS_REPO_USER='${NEXUS_REPO_USER}' \
-              NEXUS_REPO_PASS='${NEXUS_REPO_PASS}' \
-              /home/${DEV_USER}/deploy-frontend.sh"
+          NEXUS_REPO_URL='${NEXUS_REPO_URL}' \
+          NEXUS_REPO_FRONTEND_NAME='${NEXUS_REPO_FRONTEND_NAME}' \
+          NEXUS_REPO_USER='${NEXUS_REPO_USER}' \
+          NEXUS_REPO_PASS='${NEXUS_REPO_PASS}' \
+          /home/${DEV_USER}/deploy-frontend.sh"
+
   rules:
     - changes:
         - frontend/**/*
