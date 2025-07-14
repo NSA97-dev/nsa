@@ -37,6 +37,10 @@ release:
 
 deploy:
   stage: deploy
+  environment:
+    name: production-backend
+    url: http://std-042-07.praktikum-services.tech/
+    action: start
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
