@@ -39,7 +39,7 @@ release:
   rules:
     - changes:
         - frontend/**/*
-#testing
+#test for rewiew
 deploy:
   stage: deploy
   environment:

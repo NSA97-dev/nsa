@@ -34,7 +34,7 @@ release:
   rules:
     - changes:
         - backend/**/*
-#testing
+#test for rewiew
 deploy:
   stage: deploy
   environment:
