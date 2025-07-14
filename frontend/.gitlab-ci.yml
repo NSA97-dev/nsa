@@ -30,7 +30,7 @@ release:
     - tar czvf sausage-store-${VERSION}.tar.gz dist
     - |
       echo "Uploading frontend artifact to Nexus:"
-      echo "${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
+      echo "${NEXUS_REPO_URL}/repository${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
       curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
         --upload-file "sausage-store-${VERSION}.tar.gz" \
         "${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
