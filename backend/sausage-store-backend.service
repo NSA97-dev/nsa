@@ -12,6 +12,17 @@ Environment="LOG_PATH=/var/sausage-store/logs"
 SuccessExitStatus=143
 Restart=always
 RestartSec=5
+# подставьте значения переменных
+Environment=PSQL_USER="std-042-07"
+Environment=PSQL_PASSWORD="Testusr1234"
+Environment=PSQL_HOST="rc1a-vg9h0e5nlbp67mjs.mdb.yandexcloud.net"
+Environment=PSQL_DBNAME="std-042-27"
+Environment=PSQL_PORT="6432"
+
+# Параметры подключения к БД можно указать с помощью переменных окружения SPRING
+Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?ssl=true"
+Environment=SPRING_DATASOURCE_USERNAME="${PSQL_USER}"
+Environment=SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}"
 
 [Install]
 WantedBy=multi-user.target
