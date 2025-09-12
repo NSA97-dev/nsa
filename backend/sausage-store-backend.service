@@ -24,5 +24,11 @@ Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/$
 Environment=SPRING_DATASOURCE_USERNAME="${PSQL_USER}"
 Environment=SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}"
 
+Environment=MONGO_USER="std-042-07"
+Environment=MONGO_PASSWORD="Testusr1234"
+Environment=MONGO_HOST="rc1a-i0f01vms0jvsoul4.mdb.yandexcloud.net"
+Environment=MONGO_DATABASE="std-042-07"
+Environment=SPRING_DATA_MONGODB_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:27018/${MONGO_DATABASE}?tls=true"
+
 [Install]
 WantedBy=multi-user.target
