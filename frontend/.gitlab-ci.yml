@@ -58,3 +58,4 @@ deploy:
   rules:
     - changes:
         - frontend/**/*
+
