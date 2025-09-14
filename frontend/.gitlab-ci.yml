@@ -12,7 +12,7 @@ stages:
 
 build:
   stage: build
-  image: gcr.io/kaniko-project/executor:latest
+  image: gcr.io/kaniko-project/executor:debug
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor \
@@ -45,7 +45,7 @@ deploy:
   script:
     - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
     - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf
-    - scp ./frontend/deploy.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/deploy.sh
+    - scp ./frontend/deploy.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh
     - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh && VERSION=$CI_COMMIT_SHORT_SHA /tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh"
   rules:
     - changes:
