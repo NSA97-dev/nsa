@@ -36,14 +36,25 @@ release:
 
 deploy:
   stage: deploy
-  image: alpine:3.18
+  image: alpine:latest
+  environment:
+    name: production-frontend
+    url: http://std-042-07.praktikum-services.tech/
+    action: start
   before_script:
-    - apk add --no-cache openssh-client bash curl
+    - apk add --no-cache openssh-client curl
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
-    - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf
-    - scp ./frontend/deploy.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh && VERSION=$CI_COMMIT_SHORT_SHA /tmp/${CI_PROJECT_DIR}/frontend/deploy-frontend.sh"
+    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_NAME}/frontend/"
+    - scp ./frontend/deploy.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/home/${DEPLOY_USER}/deploy-frontend.sh
+    - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_NAME}/frontend/default.conf
+    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /home/${DEPLOY_USER}/deploy-frontend.sh"
+    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "VERSION='${VERSION}' IMAGE_NAME='${CI_REGISTRY_IMAGE}/frontend:${VERSION}' /home/${DEPLOY_USER}/deploy-frontend.sh"
   rules:
     - changes:
         - frontend/**/*
