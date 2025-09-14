@@ -1,49 +1,40 @@
-cache:
-  paths:
-    - ${CI_PROJECT_DIR}/.m2/repository
-
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
-  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
   JAVA_OPTS: -XX:MaxRAMPercentage=90
   SPRING_FLYWAY_ENABLED: "false"
-
 
 stages:
   - build
   - release
   - deploy
-
 build:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
-    entrypoint: [""]
-  # переменные CI_REGISTRY_USER, CI_REGISTRY_PASSWORD, CI_REGISTRY генерятся Гитлабом, их задавать не надо
+    entrypoint: [ "" ]
   script:
-    - echo "test"
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}/backend"
-      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
-      --build-arg VERSION=$VERSION
-      --cache=true
+    - |
+      /kaniko/executor \
+        --context "${CI_PROJECT_DIR}/backend" \
+        --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile" \
+        --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA" \
+        --build-arg VERSION=$VERSION \
+        --cache=true
   rules:
     - changes:
         - backend/**/*
-
 release:
-  variables:
-    GIT_STRATEGY: none
+  stage: release
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
-  cache: [ ]
-  stage: release
-  before_script:
-    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  variables:
+    GIT_STRATEGY: none
   script:
-    - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane tag \
+        $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA \
+        $CI_REGISTRY_IMAGE/sausage-backend:$VERSION
   rules:
     - changes:
         - backend/**/*
@@ -51,15 +42,17 @@ deploy:
   stage: deploy
   image: alpine:3.18
   before_script:
-    - apk add openssh-client bash
+    - apk add --no-cache openssh-client bash envsubst
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-# подставим переменные в скрипт deploy.sh и выполним его на целевом хосте, где развернем сосисочный бэкенд    
-    - envsubst < ./backend/deploy.sh|ssh ${DEPLOY_USER}@${DEPLOY_HOST} 
+  script:
+    - envsubst < ./backend/deploy.sh > ./backend/deploy_rendered.sh
+    - scp ./backend/deploy_rendered.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/deploy.sh
+    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /tmp/deploy.sh && VERSION=$VERSION /tmp/deploy.sh"
   rules:
     - changes:
         - backend/**/*
