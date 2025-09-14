@@ -49,8 +49,8 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - envsubst < ./backend/deploy.sh > ./backend/deploy_rendered.sh
-    - scp ./backend/deploy_rendered.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/deploy.sh
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /tmp/deploy.sh && VERSION=$VERSION /tmp/deploy.sh"
+    - scp ./backend/deploy_rendered.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
+    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /tmp/deploy.sh && VERSION=$VERSION /tmp/deploy.sh"
   rules:
     - changes:
         - backend/**/*
