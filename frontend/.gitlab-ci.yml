@@ -27,14 +27,17 @@ release:
   services:
     - docker:dind
   script:
-    - apk add --no-cache curl
-    - curl -L -o /usr/local/bin/crane https://github.com/google/go-containerregistry/releases/download/v0.10.0/crane_0.10.0_linux_amd64
+    - apk add --no-cache curl tar
+    - curl -sSL -o crane.tar.gz https://github.com/google/go-containerregistry/releases/download/v0.10.0/crane_0.10.0_linux_amd64.tar.gz
+    - tar -xzf crane.tar.gz
+    - mv crane /usr/local/bin/crane
     - chmod +x /usr/local/bin/crane
-
+    - crane version
     - crane push $CI_REGISTRY_IMAGE/sausage-frontend:${VERSION} $CI_REGISTRY_IMAGE/sausage-frontend:latest
   rules:
     - changes:
         - frontend/**/*
+
 
 deploy:
   stage: deploy
