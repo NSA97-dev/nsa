@@ -3,7 +3,7 @@ set -xe
 
 cd "$(dirname "$0")"
 
-echo "${CI_REGISTRY_PASSWORD}" | sudo docker login "${CI_REGISTRY}" -u "${CI_REGISTRY_USER}" --password-stdin
+echo "$CI_REGISTRY_PASSWORD" | sudo docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
 
 sudo docker network create -d bridge sausage_network || true
 sudo docker rm -f sausage-frontend || true
