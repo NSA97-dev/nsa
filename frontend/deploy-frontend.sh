@@ -1,17 +1,18 @@
 #!/bin/bash
 set -xe
 
-DEPLOY_DIR="/opt/sausage-store/static/dist"
-VERSION="${VERSION}"
-ARCHIVE="sausage-store-${VERSION}.tar.gz"
-NEXUS_URL="${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/${ARCHIVE}"
+cd "$(dirname "$0")"
 
-cd /tmp
-curl -fSL -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" -o "$ARCHIVE" "$NEXUS_URL"
+sudo docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
 
-sudo rm -rf "${DEPLOY_DIR:?}"/*
-sudo mkdir -p "$DEPLOY_DIR"
-sudo tar -xzf "$ARCHIVE" -C "$DEPLOY_DIR" --strip-components=1
-sudo chown -R frontend:frontend "$DEPLOY_DIR"
+sudo docker network create -d bridge sausage_network || true
 
-sudo systemctl reload nginx
+sudo docker rm -f sausage-frontend || true
+
+sudo docker run -d \
+  --name sausage-frontend \
+  -p 80:80 \
+  --restart=on-failure:10 \
+  --network=sausage_network \
+  -v /tmp/${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf:ro \
+  "${CI_REGISTRY_IMAGE}"/sausage-frontend:${VERSION}
