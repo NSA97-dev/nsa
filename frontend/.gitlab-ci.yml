@@ -50,11 +50,11 @@ deploy:
     - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_NAME}/frontend/"
-    - scp ./frontend/deploy.sh ${DEPLOY_USER}@${DEPLOY_HOST}:/home/${DEPLOY_USER}/deploy-frontend.sh
-    - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_NAME}/frontend/default.conf
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "chmod +x /home/${DEPLOY_USER}/deploy-frontend.sh"
-    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "VERSION='${VERSION}' IMAGE_NAME='${CI_REGISTRY_IMAGE}/frontend:${VERSION}' /home/${DEPLOY_USER}/deploy-frontend.sh"
+    - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp/${CI_PROJECT_NAME}/frontend/"
+    - scp ./frontend/deploy.sh ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/deploy-frontend.sh
+    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/tmp/${CI_PROJECT_NAME}/frontend/default.conf
+    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /home/${DEV_USER}/deploy-frontend.sh"
+    - ssh ${DEV_USER}@${DEV_HOST} "VERSION='${VERSION}' IMAGE_NAME='${CI_REGISTRY_IMAGE}/frontend:${VERSION}' /home/${DEV_USER}/deploy-frontend.sh"
   rules:
     - changes:
         - frontend/**/*
