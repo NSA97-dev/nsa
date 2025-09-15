@@ -30,7 +30,7 @@ release:
   image: gcr.io/go-containerregistry/crane:debug
   script:
     - crane auth login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - crane copy "${CI_REGISTRY_IMAGE}/frontend:${VERSION}" "${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}:${VERSION}"
+    - crane copy "${CI_REGISTRY_IMAGE}/frontend:${VERSION}" "https://${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}:${VERSION}"
   rules:
     - changes:
         - frontend/**/*
