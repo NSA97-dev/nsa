@@ -1,20 +1,21 @@
+#!/bin/bash
 set -xe
 
-cd "$(dirname "$0")"
+CONTAINER_NAME="sausage-frontend"
+NETWORK_NAME="sausage_network"
+FRONTEND_PORT="80:80"
+CONF_PATH="/tmp/${CI_PROJECT_DIR}/frontend/default.conf"
 
-FRONTEND_CONTAINER=sausage-frontend
-NETWORK=sausage_network
-NGINX_CONF="/tmp/${CI_PROJECT_NAME}/frontend/default.conf"
+echo "${CI_REGISTRY_PASSWORD}" | sudo docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
 
+sudo docker network create -d bridge ${NETWORK_NAME} || true
 
-echo "$CI_REGISTRY_PASSWORD" | sudo docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
-sudo docker network create -d bridge "$NETWORK" || true
-sudo docker rm -f "$FRONTEND_CONTAINER" || true
+sudo docker rm -f ${CONTAINER_NAME} || true
 
 sudo docker run -d \
-    --name "$FRONTEND_CONTAINER" \
-    --network "$NETWORK" \
-    -p 80:80 \
-    --restart=on-failure:10 \
-    -v "$NGINX_CONF":/etc/nginx/conf.d/default.conf:ro \
-    "$IMAGE_NAME"
+  --name ${CONTAINER_NAME} \
+  --network ${NETWORK_NAME} \
+  -p ${FRONTEND_PORT} \
+  --restart=on-failure:10 \
+  -v ${CONF_PATH}:/etc/nginx/conf.d/default.conf \
+  ${CI_REGISTRY_IMAGE}/frontend:${VERSION}
