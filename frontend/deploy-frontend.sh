@@ -16,18 +16,18 @@ sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
 sudo docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
 
 # Ждем доступность бэкенда (максимум 2 минуты)
-echo "Waiting for backend to be available..."
-MAX_WAIT=120
-WAIT_TIME=0
-while [ $WAIT_TIME -lt $MAX_WAIT ]; do
-    if curl -s http://localhost:8080/api/ > /dev/null || curl -s http://sausage-backend:8080/api/ > /dev/null; then
-        echo "Backend is available!"
-        break
-    fi
-    echo "Backend not available yet, waiting 5 seconds..."
-    sleep 5
-    WAIT_TIME=$((WAIT_TIME + 5))
-done
+#echo "Waiting for backend to be available..."
+#MAX_WAIT=120
+#WAIT_TIME=0
+#while [ $WAIT_TIME -lt $MAX_WAIT ]; do
+ #   if curl -s http://localhost:8080/api/ > /dev/null || curl -s http://sausage-backend:8080/api/ > /dev/null; then
+ #       echo "Backend is available!"
+  #      break
+ #   fi
+  #  echo "Backend not available yet, waiting 5 seconds..."
+  #  sleep 5
+  #  WAIT_TIME=$((WAIT_TIME + 5))
+#done
 
 # Запускаем контейнер фронтенда
 echo "Starting frontend container: $IMAGE_NAME"
