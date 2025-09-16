@@ -6,65 +6,55 @@ variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
 
 stages:
-   - build
-   - release
-   - deploy
+  - build
+  - release
+  - deploy
 
 build:
   stage: build
+  image: gcr.io/kaniko-project/executor:debug
   script:
-    - cd frontend
-    - npm ci
-    - npm run build
-  artifacts:
-    paths:
-      - frontend/dist/
+  - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+  - /kaniko/executor --context $CI_PROJECT_DIR/frontend --dockerfile $CI_PROJECT_DIR/frontend/Dockerfile --destination $CI_REGISTRY_IMAGE/sausage-frontend:${VERSION} --cache=true
+
   rules:
     - changes:
         - frontend/**/*
 
 release:
   stage: release
+  image: curlimages/curl:latest
   script:
+    - echo "Uploading frontend artifact to Nexus..."
     - cd frontend
-    - echo "NEXUS_REPO_URL='$NEXUS_REPO_URL'"
-    - echo "NEXUS_REPO_FRONTEND_NAME='$NEXUS_REPO_FRONTEND_NAME'"
     - tar czvf sausage-store-${VERSION}.tar.gz dist
-    - |
-      echo "Uploading frontend artifact to Nexus:"
-      echo "${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
-      curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
-        --upload-file "sausage-store-${VERSION}.tar.gz" \
-        "${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
+    - curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file "sausage-store-${VERSION}.tar.gz" "${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
   rules:
     - changes:
         - frontend/**/*
+
+
 deploy:
   stage: deploy
+  image: alpine:latest
   environment:
     name: production-frontend
     url: http://std-042-07.praktikum-services.tech/
     action: start
   before_script:
-    - 'command -v ssh-agent >/dev/null || (apt-get update -y && apt-get install openssh-client -y)'
+    - apk add --no-cache openssh-client curl
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
-    - chmod 600 ~/.ssh
-    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - scp ./frontend/deploy-frontend.sh ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/deploy-frontend.sh
-    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /home/${DEV_USER}/deploy-frontend.sh"
-    - |
-      ssh ${DEV_USER}@${DEV_HOST} \
-        "sudo VERSION='${VERSION}' \
-          NEXUS_REPO_URL='${NEXUS_REPO_URL}' \
-          NEXUS_REPO_FRONTEND_NAME='${NEXUS_REPO_FRONTEND_NAME}' \
-          NEXUS_REPO_USER='${NEXUS_REPO_USER}' \
-          NEXUS_REPO_PASS='${NEXUS_REPO_PASS}' \
-          /home/${DEV_USER}/deploy-frontend.sh"
-#test
+    - ssh "${DEV_USER}@${DEV_HOST}" "mkdir -p /tmp/${CI_PROJECT_NAME}/frontend/"
+    - scp ./frontend/default.conf "${DEV_USER}@${DEV_HOST}:/tmp/${CI_PROJECT_NAME}/frontend/default.conf"
+    - scp ./frontend/deploy-frontend.sh "${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/deploy-frontend.sh"
+    - ssh "${DEV_USER}@${DEV_HOST}" "chmod +x /home/${DEV_USER}/deploy-frontend.sh"
+    - ssh "${DEV_USER}@${DEV_HOST}" "VERSION='${VERSION}' IMAGE_NAME='${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}' CI_REGISTRY='${CI_REGISTRY}' CI_REGISTRY_USER='${CI_REGISTRY_USER}' CI_REGISTRY_PASSWORD='${CI_REGISTRY_PASSWORD}' CI_PROJECT_NAME='${CI_PROJECT_NAME}' /home/${DEV_USER}/deploy-frontend.sh"
   rules:
     - changes:
-        - frontend/**/*
+        - frontend/**/* 
