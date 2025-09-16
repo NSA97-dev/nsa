@@ -1,17 +1,26 @@
 #!/bin/bash
 set -xe
 
-DEPLOY_DIR="/opt/sausage-store/static/dist"
-VERSION="${VERSION}"
-ARCHIVE="sausage-store-${VERSION}.tar.gz"
-NEXUS_URL="${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/${ARCHIVE}"
+CONTAINER_NAME=sausage-frontend
+NETWORK_NAME=sausage_network
+FRONTEND_PORT=80:80
+CONF_PATH="/tmp/${CI_PROJECT_NAME}/frontend/default.conf"
 
-cd /tmp
-curl -fSL -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" -o "$ARCHIVE" "$NEXUS_URL"
+echo "$CI_REGISTRY_PASSWORD" | sudo docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
 
-sudo rm -rf "${DEPLOY_DIR:?}"/*
-sudo mkdir -p "$DEPLOY_DIR"
-sudo tar -xzf "$ARCHIVE" -C "$DEPLOY_DIR" --strip-components=1
-sudo chown -R frontend:frontend "$DEPLOY_DIR"
+sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
 
-sudo systemctl reload nginx
+sudo docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+
+echo "Starting frontend container: $IMAGE_NAME"
+sudo docker run -d \
+    --name "$CONTAINER_NAME" \
+    --network "$NETWORK_NAME" \
+    -p "$FRONTEND_PORT" \
+    --restart=on-failure:10 \
+    -v "$CONF_PATH":/etc/nginx/conf.d/default.conf:ro \
+    "$IMAGE_NAME"
+
+echo "Frontend container started successfully!"
+echo "Container status:"
+sudo docker ps --filter "name=$CONTAINER_NAME"
