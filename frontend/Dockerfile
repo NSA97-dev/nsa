@@ -6,6 +6,6 @@ RUN npm install && npm run build
 FROM nginx:stable-alpine3.17-slim
 WORKDIR /app
 COPY default.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /opt/sausage-store/static ./frontend
+COPY --from=builder /usr/src/app/dist/frontend ./frontend
 COPY nginx.tmpl /app/nginx.tmpl
 EXPOSE 80
