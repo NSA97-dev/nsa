@@ -2,13 +2,16 @@
 set -xe
 
 CONTAINER_NAME="sausage-backend"
-NETWORK_NAME="sausage_network"
+NETWORK_NAME="${NETWORK_NAME:-sausage_network}" 
 
 echo "${CI_REGISTRY_PASSWORD}" | sudo docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
 
 sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
 
-sudo docker rm -f $(sudo docker ps -a -q --filter "name=${CONTAINER_NAME}") 2>/dev/null || true
+OLD_CONTAINERS=$(sudo docker ps -a -q --filter "name=${CONTAINER_NAME}")
+if [ -n "$OLD_CONTAINERS" ]; then
+    sudo docker rm -f $OLD_CONTAINERS
+fi
 
 sudo docker run -d \
     --name "${CONTAINER_NAME}" \
