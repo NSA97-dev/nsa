@@ -17,6 +17,10 @@ sudo docker run -d \
   --network "${NETWORK_NAME}" \
   -p "${HOST_PORT}:${CONTAINER_PORT}" \
   --restart=on-failure:10 \
+  -e VIRTUAL_HOST=backend \
+  -e VIRTUAL_PORT=8080 \
   -e PORT="${CONTAINER_PORT}" \
   -e DB="${SPRING_DATA_MONGODB_URI}" \
   "${IMAGE_NAME}"
+
+echo "Backend report container started with load balancing configuration"

@@ -1,45 +1,44 @@
-version: "3.9"
+version: '3.8'
 
 services:
-  nginx-proxy:
-    image: jwilder/nginx-proxy:alpine
-    container_name: nginx-proxy
+  frontend:
+    build: ./frontend
     ports:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./frontend/nginx.tmpl:/app/nginx.tmpl:ro
-    restart: always
-
-  backend:
-    image: "${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
-    environment:
-      VIRTUAL_HOST: backend
-      VIRTUAL_PORT: 8080
-    networks:
-      - sausage_network
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: on-failure
-
-  backend-report:
-    image: "${CI_REGISTRY_IMAGE}/backend-report:${VERSION}"
-    environment:
-      VIRTUAL_HOST: backend-report
-      VIRTUAL_PORT: 8080
-    networks:
-      - sausage_network
-
-  frontend:
-    image: "${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     environment:
       DEFAULT_HOST: backend
     networks:
-      - sausage_network
-    volumes:
-      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - sausage-network
+    depends_on:
+      - backend
+      - backend-report
+
+  backend:
+    build: ./backend
+    environment:
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://rc1a-vg9h0e5nlbp67mjs.mdb.yandexcloud.net:6432/std-042-07?sslmode=require
+      SPRING_DATASOURCE_USERNAME: std-042-07
+      SPRING_DATASOURCE_PASSWORD: Testusr1234
+      SPRING_DATA_MONGODB_URI: mongodb://std-042-07:Testusr1234@rc1a-i0f01vms0jvsoul4.mdb.yandexcloud.net:27018/std-042-07?tls=true
+    networks:
+      - sausage-network
+    deploy:
+      replicas: 2
+
+  backend-report:
+    build: ./backend-report
+    environment:
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8081
+      PORT: 8080
+      DB: mongodb://std-042-07:Testusr1234@rc1a-i0f01vms0jvsoul4.mdb.yandexcloud.net:27018/std-042-07?tls=true
+    networks:
+      - sausage-network
 
 networks:
-  sausage_network:
+  sausage-network:
     driver: bridge

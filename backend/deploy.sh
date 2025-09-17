@@ -1,27 +1,22 @@
 #!/bin/bash
 set -xe
 
-CONTAINER_NAME="${CONTAINER_NAME:-sausage-backend}"
-NETWORK_NAME="${NETWORK_NAME:-sausage_network}" 
-IMAGE_NAME="${IMAGE_NAME:-${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}}"
+sudo docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
 
-echo "${CI_REGISTRY_PASSWORD}" | sudo docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
+sudo docker network create -d bridge sausage_network || true
 
-OLD_CONTAINERS=$(sudo docker ps -a -q --filter "name=${CONTAINER_NAME}")
-if [ -n "$OLD_CONTAINERS" ]; then
-    sudo docker rm -f $OLD_CONTAINERS
-fi
+# Удаляем все существующие контейнеры бэкенда
+sudo docker rm -f sausage-backend 2>/dev/null || true
 
-sudo docker run -d \
-    --name "$CONTAINER_NAME" \
-    --env SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" \
-    --env SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" \
-    --env SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" \
-    --env SPRING_DATA_MONGODB_URI="$SPRING_DATA_MONGODB_URI" \
-    --env VIRTUAL_HOST=backend \
-    --env VIRTUAL_PORT=8080 \
-    --network "sausage_network" \
-    --restart=on-failure:10 \
-    "$IMAGE_NAME"
+# Запускаем контейнер бэкенда с переменными для балансировки
+sudo docker run -d --name sausage-backend \
+  --env VIRTUAL_HOST=backend \
+  --env VIRTUAL_PORT=8080 \
+  --env SPRING_DATASOURCE_URL="${SPRING_DATASOURCE_URL}" \
+  --env SPRING_DATASOURCE_USERNAME="${SPRING_DATASOURCE_USERNAME}" \
+  --env SPRING_DATASOURCE_PASSWORD="${SPRING_DATASOURCE_PASSWORD}" \
+  --env SPRING_DATA_MONGODB_URI="${SPRING_DATA_MONGODB_URI}" \
+  --network=sausage_network \
+  "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}
 
-echo "Backend container started successfully!"
+echo "Backend container started with load balancing configuration"
