@@ -7,15 +7,6 @@ IMAGE_NAME="${IMAGE_NAME:-${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}}"
 
 echo "${CI_REGISTRY_PASSWORD}" | sudo docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
 
-sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
-
-OLD_CONTAINERS=$(sudo docker ps -a -q --filter "name=${CONTAINER_NAME}")
-if [ -n "$OLD_CONTAINERS" ]; then
-    sudo docker rm -f $OLD_CONTAINERS
-fi
-
-sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
-
 OLD_CONTAINERS=$(sudo docker ps -a -q --filter "name=${CONTAINER_NAME}")
 if [ -n "$OLD_CONTAINERS" ]; then
     sudo docker rm -f $OLD_CONTAINERS
@@ -29,7 +20,7 @@ sudo docker run -d \
     --env SPRING_DATA_MONGODB_URI="$SPRING_DATA_MONGODB_URI" \
     --env VIRTUAL_HOST=backend \
     --env VIRTUAL_PORT=8080 \
-    --network "$NETWORK_NAME" \
+    --network "sausage_network" \
     --restart=on-failure:10 \
     "$IMAGE_NAME"
 
