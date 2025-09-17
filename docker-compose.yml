@@ -10,7 +10,7 @@ services:
     environment:
       DEFAULT_HOST: backend
     networks:
-      - sausage-network
+      - sausage_network
     depends_on:
       - backend
       - backend-report
@@ -25,7 +25,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: Testusr1234
       SPRING_DATA_MONGODB_URI: mongodb://std-042-07:Testusr1234@rc1a-i0f01vms0jvsoul4.mdb.yandexcloud.net:27018/std-042-07?tls=true
     networks:
-      - sausage-network
+      - sausage_network
     deploy:
       replicas: 2
 
@@ -37,8 +37,8 @@ services:
       PORT: 8080
       DB: mongodb://std-042-07:Testusr1234@rc1a-i0f01vms0jvsoul4.mdb.yandexcloud.net:27018/std-042-07?tls=true
     networks:
-      - sausage-network
+      - sausage_network
 
 networks:
-  sausage-network:
+  sausage_network:
     driver: bridge
