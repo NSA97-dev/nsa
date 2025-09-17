@@ -3,7 +3,7 @@ set -xe
 
 sudo docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
 
-sudo docker network create -d bridge sausage_network || true
+sudo docker network create -d bridge sausage-network || true
 
 # Удаляем все существующие контейнеры бэкенда
 sudo docker rm -f sausage-backend 2>/dev/null || true

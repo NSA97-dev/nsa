@@ -2,7 +2,7 @@
 set -xe
 
 CONTAINER_NAME=sausage-frontend
-NETWORK_NAME=sausage_network
+NETWORK_NAME=sausage-network
 FRONTEND_PORT=80:80
 
 echo "$CI_REGISTRY_PASSWORD" | sudo docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
