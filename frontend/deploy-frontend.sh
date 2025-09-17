@@ -12,7 +12,16 @@ sudo docker network create -d bridge "$NETWORK_NAME" 2>/dev/null || true
 
 sudo docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
 
-echo "Starting frontend container: $IMAGE_NAME"
+if ! sudo docker ps --filter "name=nginx-proxy" | grep nginx-proxy >/dev/null; then
+    sudo docker run -d \
+      --name nginx-proxy \
+      --network "$NETWORK_NAME" \
+      -p 80:80 \
+      -v /var/run/docker.sock:/tmp/docker.sock:ro \
+      -v /tmp/${CI_PROJECT_NAME}/frontend/nginx.tmpl:/app/nginx.tmpl:ro \
+      jwilder/nginx-proxy:alpine
+fi
+
 sudo docker run -d \
     --name "$CONTAINER_NAME" \
     --network "$NETWORK_NAME" \
@@ -22,5 +31,4 @@ sudo docker run -d \
     "$IMAGE_NAME"
 
 echo "Frontend container started successfully!"
-echo "Container status:"
 sudo docker ps --filter "name=$CONTAINER_NAME"
