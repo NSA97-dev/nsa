@@ -57,4 +57,5 @@ deploy:
     - ssh "${DEV_USER}@${DEV_HOST}" "VERSION='${VERSION}' IMAGE_NAME='${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}' CI_REGISTRY='${CI_REGISTRY}' CI_REGISTRY_USER='${CI_REGISTRY_USER}' CI_REGISTRY_PASSWORD='${CI_REGISTRY_PASSWORD}' CI_PROJECT_NAME='${CI_PROJECT_NAME}' /home/${DEV_USER}/deploy-frontend.sh"
   rules:
     - changes:
-        - frontend/**/* 
+        - frontend/**/*
+#dfg
