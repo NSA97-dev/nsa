@@ -17,7 +17,7 @@ backend:
   stage: module-pipelines
   trigger:
     include:
-      - backend/.gitlab-ci.yml
+      -/backend/.gitlab-ci.yml
     strategy: depend
   rules:
     - changes:
